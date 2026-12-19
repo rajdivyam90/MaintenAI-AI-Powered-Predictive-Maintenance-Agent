@@ -12,9 +12,13 @@
 
 
 
-Note: 1. Hosted on Google Cloud Run (asia-south2) Free account. If the service has scaled down after an idle period, the first request may take 5–10 seconds to wake up.
+Note: 
 
-&#x20;     2. Please refer to the attached video in the repository for the working if not working.
+1\. Hosted on Google Cloud Run (asia-south2) Free account. If the service has scaled down after an idle period, the first request may take 5–10 seconds to wake up.
+
+
+
+2\. Please refer to the attached video in the repository for the working if hosted link does not work due to free account limits.
 
 
 
