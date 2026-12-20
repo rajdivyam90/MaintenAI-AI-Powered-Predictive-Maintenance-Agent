@@ -8,19 +8,30 @@ import requests
 RETRYABLE_STATUS_CODES = {502, 503, 504}
 
 def build_demo_fallback(payload: dict) -> dict:
-    """Verified sample response used only if the live Render n8n webhook is sleeping."""
     machine_id = payload.get("machine_id", "MCH-102")
+    machine_type = payload.get("machine_type", "L")
     return {
+        "status": "ok",
         "machine_id": machine_id,
-        "scoring": {
-            "failure_probability": 0.78,
-            "risk_level": "HIGH",
-            "anomaly_flag": True,
+        "machine_type": machine_type,
+        "escalation_required": False,
+        "logged_to_sheet": True,
+        "ml_prediction": {
+            "machine_id": machine_id,
+            "failure_probability": 0.405,
+            "predicted_failure": 0,
+            "anomaly_flag": False,
+            "risk_level": "Medium",
+            "top_contributing_features": [
+                "rotational_speed_rpm",
+                "mechanical_power_w",
+                "torque_nm",
+            ],
         },
-        "diagnosis": (
-            f"Thermal & torque drift detected on {machine_id}. "
-            "Process temperature delta and rotational load indicate early bearing/spindle stress. "
-            "Recommend inspecting coolant flow and scheduling preventive maintenance within 24 hours."
+        "maintenance_report": (
+            f"Engineering Diagnosis: Machine {machine_id} is currently operating under "
+            "Medium risk with a failure probability of 0.405. Recommend inspecting "
+            "drivetrain bearings, lubrication, and thermal trends."
         ),
         "source": "demo_fallback",
     }
