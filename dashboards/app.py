@@ -52,7 +52,7 @@ with st.sidebar:
         placeholder="https://rajdivyam90.app.n8n.cloud/webhook/...",
         help="Paste the Production Webhook URL from your published n8n workflow.",
     )
-    timeout_sec = st.slider("Request Timeout (seconds)", min_value=15, max_value=120, value=60)
+    timeout_sec = st.slider("Request Timeout (seconds)", min_value=15, max_value=180, value=120)
 
     if AUTH_ENABLED:
         st.divider()

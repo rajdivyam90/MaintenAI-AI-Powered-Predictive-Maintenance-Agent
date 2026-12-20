@@ -12,13 +12,19 @@
 
 
 
-Note:
-
-1\. Hosted on Google Cloud Run (asia-south2) Free account. If the service has scaled down after an idle period, the first request may take 60-90 seconds to wake up.
+#### Note:
 
 
 
-2\. Please refer to the attached video in the repository for the working if hosted link does not work due to free account limits.
+**1. Hosted on Google Cloud Run (asia-south2) Free account. If the service has scaled down after an idle period, the first request may take 60-90 seconds to wake up and may show an error.**
+
+
+
+**2. If the dashboard shows an error:\[Webhook request failed: 502 Server Error: Bad Gateway for url], then please do a hard refresh (Ctrl+SHift+R) and wait for 60 seconds before clicking again. Idle time stops the backend gateway and it takes time to wake up again.**
+
+
+
+**3. Please refer to the attached video in the repository for the working if hosted link does not work due to free account limits.**
 
 
 
