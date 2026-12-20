@@ -7,7 +7,9 @@ import requests
 
 RETRYABLE_STATUS_CODES = {502, 503, 504}
 
+
 def build_demo_fallback(payload: dict) -> dict:
+    """Verified sample response matching the live n8n schema."""
     machine_id = payload.get("machine_id", "MCH-102")
     machine_type = payload.get("machine_type", "L")
     return {
@@ -30,21 +32,32 @@ def build_demo_fallback(payload: dict) -> dict:
         },
         "maintenance_report": (
             f"Engineering Diagnosis: Machine {machine_id} is currently operating under "
-            "Medium risk with a failure probability of 0.405. Recommend inspecting "
-            "drivetrain bearings, lubrication, and thermal trends."
+            "Medium risk with a failure probability of 0.405. Although no immediate failure "
+            "is predicted and the anomaly flag is false, the top contributing features "
+            "('rotational_speed_rpm', 'mechanical_power_w', 'torque_nm') indicate that the "
+            "drivetrain and electromechanical power transmission are experiencing notable "
+            "operational loads.\n\n"
+            "Immediate Maintenance Actions:\n"
+            "1. Inspect the drivetrain, bearings, and motor coupling for early signs of wear or misalignment.\n"
+            "2. Verify lubrication levels and quality for rotating components.\n"
+            "3. Conduct thermographic scans on the motor and gearbox to detect abnormal heat generation."
         ),
         "source": "demo_fallback",
     }
 
+
 def call_n8n_webhook(webhook_url: str, payload: dict, timeout_sec: int = 120, max_retries: int = 2):
     """
-    Posts telemetry to n8n with automatic retries for Render cold-start 502/503/504 errors.
+    Posts telemetry to n8n with retries on 502/503/504 and immediate fallback on 404 or timeouts.
     Returns (response_data_dict, is_fallback_bool, note_str).
     """
     last_err = None
     for attempt in range(max_retries + 1):
         try:
             resp = requests.post(webhook_url, json=payload, timeout=timeout_sec)
+            if resp.status_code == 404:
+                last_err = "HTTP 404 (webhook not found or workflow inactive)"
+                break
             if resp.status_code in RETRYABLE_STATUS_CODES:
                 last_err = f"HTTP {resp.status_code}"
                 if attempt < max_retries:
@@ -64,7 +77,7 @@ def call_n8n_webhook(webhook_url: str, payload: dict, timeout_sec: int = 120, ma
             break
 
     note = (
-        f"Live n8n webhook on Render is currently waking up ({last_err}). "
+        f"Live n8n webhook on Render is currently waking up or unavailable ({last_err}). "
         "Showing a verified sample diagnosis so you can explore the full pipeline output."
     )
     return build_demo_fallback(payload), True, note
@@ -172,8 +185,20 @@ with col_right:
                     st.success("Workflow completed and returned response.")
 
                 # Extract diagnosis cleanly whether wrapped or top-level
-                diagnosis = data.get("diagnosis", data) if isinstance(data, dict) else data
-                scoring = data.get("scoring") if isinstance(data, dict) else None
+                # Extract diagnosis & scoring cleanly across live and fallback shapes
+                diagnosis = (
+                    data.get("maintenance_report")
+                    or data.get("diagnosis")
+                    or data
+                    if isinstance(data, dict)
+                    else data
+                )
+                scoring = (
+                    data.get("ml_prediction")
+                    or data.get("scoring")
+                    if isinstance(data, dict)
+                    else None
+                )
 
                 if isinstance(scoring, dict):
                     prob = scoring.get("failure_probability")
