@@ -16,16 +16,10 @@
 
 
 
-**1. Hosted on Google Cloud Run (asia-south2) Free account. If the service has scaled down after an idle period, the first request may take 60-90 seconds to wake up and may show an error.**
-
-
-
-**2. If the dashboard shows an error:\[Webhook request failed: 502 Server Error: Bad Gateway for url], then please do a hard refresh (Ctrl+SHift+R) and wait for 60 seconds before clicking again. Idle time stops the backend gateway and it takes time to wake up again.**
-
-
-
-**3. Please refer to the attached video in the repository for the working if hosted link does not work due to free account limits.**
-
+> **Demo Reliability & Cold Starts**
+> - **Cloud Run UI:** `maintenai-ui` (`asia-south2`) scales down when idle, so the initial page load can take ~60–90 seconds.
+> - **n8n Backend (Render):** The downstream webhook (`n8n-latest-5im7.onrender.com`) can sleep between runs. The app automatically retries transient `502`/`503`/`504` responses and falls back to a verified sample diagnosis with an info banner instead of failing hard. If a live run still stalls, try a hard refresh (`Ctrl+Shift+R`) and re-submit.
+> - **Walkthrough Backup:** See the demo recording in the repository (working-video.mp4) for full end-to-end execution.
 
 
 #### Business Objective:
